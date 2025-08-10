@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+        }
+        button:hover { background-color: #0056b3; }
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>JavaScript Encryption Test</h1>
+    
+    <div class="test-section">
+        <h2>Crypto Module Test</h2>
+        <button onclick="testCrypto()">Test Crypto Functions</button>
+        <div id="crypto-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Text Encryption Test</h2>
+        <textarea id="test-text" placeholder="Enter text to encrypt...">Hello, World! This is a test message.</textarea>
+        <input type="password" id="test-password" placeholder="Password" value="testpassword123">
+        <button onclick="testTextEncryption()">Encrypt Text</button>
+        <button onclick="testTextDecryption()">Decrypt Text</button>
+        <div id="text-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>File Encryption Test</h2>
+        <input type="file" id="test-file" accept="image/*">
+        <input type="password" id="file-password" placeholder="Password" value="testpassword123">
+        <button onclick="testFileEncryption()">Encrypt File</button>
+        <button onclick="testFileDecryption()">Decrypt File</button>
+        <div id="file-results"></div>
+    </div>
+
+    <script src="crypto.js"></script>
+    <script>
+        let crypto = new ImageCrypto();
+        let encryptedData = null;
+        let encryptedFile = null;
+
+        function addResult(containerId, message, isSuccess = true) {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = `test-result ${isSuccess ? 'success' : 'error'}`;
+            div.textContent = message;
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 5000);
+        }
+
+        async function testCrypto() {
+            const container = document.getElementById('crypto-results');
+            container.innerHTML = '';
+
+            try {
+                // Test key derivation
+                const salt = crypto.generateSalt();
+                const key = await crypto.deriveKey('testpassword', salt);
+                addResult('crypto-results', 'Key derivation: SUCCESS');
+
+                // Test encryption/decryption
+                const testData = new TextEncoder().encode('Hello, World!');
+                const iv = crypto.generateIV();
+                const encrypted = await crypto.encryptImage(testData.buffer, 'testpassword');
+                const decrypted = await crypto.decryptImage(encrypted, 'testpassword');
+                
+                const decryptedText = new TextDecoder().decode(decrypted);
+                if (decryptedText === 'Hello, World!') {
+                    addResult('crypto-results', 'Encryption/Decryption: SUCCESS');
+                } else {
+                    addResult('crypto-results', 'Encryption/Decryption: FAILED', false);
+                }
+
+                // Test base64 conversion
+                const base64 = crypto.arrayBufferToBase64(testData.buffer);
+                const backToBuffer = crypto.base64ToArrayBuffer(base64);
+                const backToText = new TextDecoder().decode(backToBuffer);
+                
+                if (backToText === 'Hello, World!') {
+                    addResult('crypto-results', 'Base64 conversion: SUCCESS');
+                } else {
+                    addResult('crypto-results', 'Base64 conversion: FAILED', false);
+                }
+
+            } catch (error) {
+                addResult('crypto-results', `Error: ${error.message}`, false);
+            }
+        }
+
+        async function testTextEncryption() {
+            const text = document.getElementById('test-text').value;
+            const password = document.getElementById('test-password').value;
+            const container = document.getElementById('text-results');
+            container.innerHTML = '';
+
+            try {
+                const data = new TextEncoder().encode(text);
+                encryptedData = await crypto.encryptImage(data.buffer, password);
+                const base64 = crypto.arrayBufferToBase64(encryptedData);
+                
+                addResult('text-results', `Encrypted (${base64.length} chars): ${base64.substring(0, 50)}...`);
+            } catch (error) {
+                addResult('text-results', `Error: ${error.message}`, false);
+            }
+        }
+
+        async function testTextDecryption() {
+            if (!encryptedData) {
+                addResult('text-results', 'No encrypted data available', false);
+                return;
+            }
+
+            const password = document.getElementById('test-password').value;
+            const container = document.getElementById('text-results');
+            
+            try {
+                const decrypted = await crypto.decryptImage(encryptedData, password);
+                const text = new TextDecoder().decode(decrypted);
+                addResult('text-results', `Decrypted: ${text}`);
+            } catch (error) {
+                addResult('text-results', `Error: ${error.message}`, false);
+            }
+        }
+
+        async function testFileEncryption() {
+            const fileInput = document.getElementById('test-file');
+            const password = document.getElementById('file-password').value;
+            const container = document.getElementById('file-results');
+            container.innerHTML = '';
+
+            if (!fileInput.files[0]) {
+                addResult('file-results', 'Please select a file', false);
+                return;
+            }
+
+            try {
+                const file = fileInput.files[0];
+                const arrayBuffer = await file.arrayBuffer();
+                encryptedFile = await crypto.encryptImage(arrayBuffer, password);
+                
+                const encryptedBlob = new Blob([encryptedFile], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(encryptedBlob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.name + '.enc';
+                a.textContent = 'Download encrypted file';
+                a.style.display = 'block';
+                a.style.margin = '10px 0';
+                
+                container.appendChild(a);
+                addResult('file-results', `File encrypted successfully (${encryptedBlob.size} bytes)`);
+            } catch (error) {
+                addResult('file-results', `Error: ${error.message}`, false);
+            }
+        }
+
+        async function testFileDecryption() {
+            if (!encryptedFile) {
+                addResult('file-results', 'No encrypted file available', false);
+                return;
+            }
+
+            const password = document.getElementById('file-password').value;
+            const container = document.getElementById('file-results');
+            
+            try {
+                const decrypted = await crypto.decryptImage(encryptedFile, password);
+                const decryptedBlob = new Blob([decrypted], { type: 'image/jpeg' });
+                const url = URL.createObjectURL(decryptedBlob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'decrypted.jpg';
+                a.textContent = 'Download decrypted file';
+                a.style.display = 'block';
+                a.style.margin = '10px 0';
+                
+                container.appendChild(a);
+                addResult('file-results', `File decrypted successfully (${decryptedBlob.size} bytes)`);
+            } catch (error) {
+                addResult('file-results', `Error: ${error.message}`, false);
+            }
+        }
+
+        // Auto-run basic tests
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(testCrypto, 1000);
+        });
+    </script>
+</body>
+</html>

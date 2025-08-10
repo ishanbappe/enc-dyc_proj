@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Encryption Tool</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Add pako compression library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+    
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> File Encryption Tool</h1>
+            <p>Secure file encryption and decryption with lossless compression</p>
+        </header>
+
+        <main>
+            <div class="tabs">
+                <button class="tab-button active" data-tab="encrypt">
+                    <i class="fas fa-lock"></i> Encrypt Files
+                </button>
+                <button class="tab-button" data-tab="decrypt">
+                    <i class="fas fa-unlock"></i> Decrypt Files
+                </button>
+            </div>
+
+            <!-- Encrypt Tab -->
+            <div id="encrypt-tab" class="tab-content active">
+                <div class="upload-area" id="encrypt-upload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drop any file here or click to browse</h3>
+                    <p>Supports all file types: images, documents, videos, archives, etc.</p>
+                    <button class="browse-btn">Choose File</button>
+                </div>
+                <input type="file" id="encrypt-file-input" style="display: none;">
+
+                <div id="encrypt-preview" class="preview-section" style="display: none;">
+                    <img id="encrypt-preview-img" style="display: none;">
+                    <div class="file-info">
+                        <p><strong>Filename:</strong> <span id="encrypt-filename"></span></p>
+                        <p><strong>Size:</strong> <span id="encrypt-filesize"></span></p>
+                        <p><strong>Type:</strong> <span id="encrypt-filetype"></span></p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="encrypt-password">Password</label>
+                    <div class="password-input">
+                        <input type="password" id="encrypt-password" placeholder="Enter encryption password (min 8 characters)">
+                        <button type="button" class="toggle-password" data-target="encrypt-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="encrypt-confirm">Confirm Password</label>
+                    <div class="password-input">
+                        <input type="password" id="encrypt-confirm" placeholder="Confirm password">
+                        <button type="button" class="toggle-password" data-target="encrypt-confirm">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="encrypt-btn" disabled>
+                    <i class="fas fa-lock"></i> Encrypt File
+                </button>
+            </div>
+
+            <!-- Decrypt Tab -->
+            <div id="decrypt-tab" class="tab-content">
+                <div class="upload-area" id="decrypt-upload">
+                    <i class="fas fa-file-upload"></i>
+                    <h3>Drop encrypted file here or click to browse</h3>
+                    <p>Select .enc file to decrypt</p>
+                    <button class="browse-btn">Choose Encrypted File</button>
+                </div>
+                <input type="file" id="decrypt-file-input" accept=".enc" style="display: none;">
+
+                <div id="decrypt-preview" class="preview-section" style="display: none;">
+                    <div class="file-info">
+                        <p><strong>Filename:</strong> <span id="decrypt-filename"></span></p>
+                        <p><strong>Size:</strong> <span id="decrypt-filesize"></span></p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="decrypt-password">Password</label>
+                    <div class="password-input">
+                        <input type="password" id="decrypt-password" placeholder="Enter decryption password">
+                        <button type="button" class="toggle-password" data-target="decrypt-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="decrypt-btn" disabled>
+                    <i class="fas fa-unlock"></i> Decrypt File
+                </button>
+            </div>
+
+            <!-- Progress Section -->
+            <div id="progress-section" class="progress-section" style="display: none;">
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <p id="progress-text">Processing...</p>
+            </div>
+
+            <!-- Result Section -->
+            <div id="result-section" class="result-section" style="display: none;">
+                <div id="result-content"></div>
+                <button class="btn btn-secondary" id="download-btn" style="display: none;">
+                    <i class="fas fa-download"></i> Download Result
+                </button>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 File Encryption Tool. Secure your files with confidence.</p>
+        </footer>
+    </div>
+
+    <script src="crypto.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
